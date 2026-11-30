@@ -12,7 +12,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata(locale, "/evenements/", getDictionary(locale).events);
 }
 
-const images = ["grand-prix", "yacht-show", "galas", "mariages"] as const;
+const images = [
+  "/images/journal/grand-prix-monaco-circuler.jpg",
+  "/images/evenements/yacht-show.jpg",
+  "/images/evenements/galas.jpg",
+  "/images/evenements/mariages.jpg",
+] as const;
 
 export default async function Page({ params }: Props) {
   const t = getDictionary((await params).locale).events;
@@ -35,7 +40,7 @@ export default async function Page({ params }: Props) {
         <div className="container grid grid-4">
           {t.types.map((type, i) => (
             <a key={images[i]} href="#devis" className="article-card">
-              <Media src={`/images/evenements/${images[i]}.jpg`} alt={type.title} ratio="4/3" />
+              <Media src={images[i]} alt={type.title} ratio="4/3" />
               <span className="display-s">{type.title}</span>
               <span className="body-s muted">{type.text}</span>
             </a>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { reverseGeocode, searchAddress } from "@/lib/geo";
 import { isNiceAirport, withNiceTerminal } from "@/lib/query";
 import { useI18n } from "@/i18n/context";
@@ -25,26 +25,30 @@ export default function AddressField({
 }) {
   const { t } = useI18n();
   const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [query, setQuery] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState("");
-  // Évite de relancer une recherche juste après avoir choisi une suggestion ou la position.
-  const skipNext = useRef(false);
 
   useEffect(() => {
-    if (skipNext.current) { skipNext.current = false; return; }
-    if (value.trim().length < 3) { setSuggestions([]); setOpen(false); return; }
+    if (query === null || query !== value) {
+      setSuggestions([]);
+      setOpen(false);
+      return;
+    }
+    if (query.trim().length < 3) { setSuggestions([]); setOpen(false); return; }
     const ctrl = new AbortController();
     const timeout = setTimeout(() => {
-      searchAddress(value, ctrl.signal)
+      searchAddress(query, ctrl.signal)
         .then((r) => { setSuggestions(r); setOpen(r.length > 0); })
         .catch(() => {});
     }, 350);
     return () => { clearTimeout(timeout); ctrl.abort(); };
-  }, [value]);
+  }, [query, value]);
 
   const pick = (s: string) => {
-    skipNext.current = true;
+    setQuery(null);
+    setSuggestions([]);
     onChange(s);
     setOpen(false);
   };
@@ -52,11 +56,13 @@ export default function AddressField({
   const locate = () => {
     if (!("geolocation" in navigator)) { setGeoError(t.addressField.geoUnavailable); return; }
     setGeoError("");
+    setQuery(null);
+    setSuggestions([]);
+    setOpen(false);
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const address = await reverseGeocode(pos.coords.latitude, pos.coords.longitude).catch(() => null);
-        skipNext.current = true;
         onChange(address ?? `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`);
         setLocating(false);
         setOpen(false);
@@ -73,8 +79,13 @@ export default function AddressField({
       <div className="address-field__row">
         <input
           value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onFocus={() => suggestions.length > 0 && setOpen(true)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setSuggestions([]);
+            setOpen(false);
+            onChange(e.target.value);
+          }}
+          onFocus={() => query === value && suggestions.length > 0 && setOpen(true)}
           onBlur={() => setOpen(false)}
           placeholder={placeholder}
           autoComplete={autoComplete}
@@ -89,7 +100,7 @@ export default function AddressField({
         )}
       </div>
 
-      {open && suggestions.length > 0 && (
+      {open && query === value && suggestions.length > 0 && (
         <ul className="address-field__list" role="listbox">
           {suggestions.map((s) => (
             <li key={s} role="option" aria-selected={s === value}>

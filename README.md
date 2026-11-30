@@ -113,7 +113,7 @@ public/images/videos/hero.mp4 et hero.jpg        Vidéo / image de fond de l'acc
 public/images/partage.jpg                        Image d'aperçu des liens (1200 × 630)
 public/images/vehicules/<slug>-1.jpg … -N.jpg    Photos par véhicule (slug et nombre dans vehicles.ts)
 public/images/services/transferts.jpg, evenements.jpg, mise-a-disposition.jpg
-public/images/evenements/grand-prix.jpg, yacht-show.jpg, galas.jpg, mariages.jpg
+public/images/evenements/yacht-show.jpg, galas.jpg, mariages.jpg
 public/images/journal/<slug-article>.jpg
 public/images/videos/video-1.mp4, video-2.mp4, video-3.mp4   Carrousel vidéo de l'accueil (liste dans content.ts → homeVideos)
 ```
@@ -123,6 +123,8 @@ Déjà fournis : `public/images/logo.png` (logo complet, en-tête et pied de pag
 Formats conseillés : JPG ou WebP, 2400 px de large maximum pour les grandes images.
 
 Les trois premiers articles de « Bien circuler à Monaco » utilisent des photos Wikimedia Commons, stockées dans `public/images/journal/` et optimisées à 1600 px. Les auteurs, sources et licences sont renseignés dans `src/data/content.ts` (`articles[].image`) et affichés sur les cartes et les articles (liens source/licence sur l'article). Les photos du circuit et de l'aéroport, y compris leurs versions redimensionnées et recadrées, restent sous CC BY-SA 4.0 ; celle du Casino est sous CC BY 2.0. Ces licences concernent les photos, pas le code du site. Conserver les crédits lors de toute réutilisation.
+
+La page Événements réutilise la photo du Grand Prix du Journal (`grand-prix-monaco-circuler.jpg`) et celle du Yacht Show dans `public/images/evenements/`. Les photos des galas et mariages proviennent d'Unsplash et sont utilisées sous la licence Unsplash : Filip Rankovic Grobgaard, [salle de réception](https://unsplash.com/photos/elegant-banquet-hall-set-for-a-formal-dinner-event-818W6vv7_cw) ; Fotógrafo Samuel Cruz, [mariée montant dans une limousine](https://unsplash.com/photos/bride-in-wedding-dress-getting-into-white-limousine-d_wZcidBNl0). La licence autorise l'utilisation commerciale sans attribution obligatoire ; conserver les liens de source et les noms des auteurs lors de toute réutilisation.
 
 La page Services réutilise les photos de l'aéroport et du circuit, avec crédits et liens source/licence sous les cartes. La mise à disposition utilise la photo fournie de la Classe S. Les références sont centralisées dans `src/data/content.ts` (`serviceImages`).
 

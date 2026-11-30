@@ -70,9 +70,11 @@ export default function DateTimePicker({ date, time, onClose, onConfirm }: { dat
   const minSlot = useMemo(() => {
     if (d !== today) return "00:00";
     const n = new Date(Date.now() + 2 * 3600 * 1000);
+    // Passé minuit, plus aucun créneau n'est disponible pour aujourd'hui.
+    if (n.getDate() !== new Date().getDate()) return "24:00";
     return `${String(n.getHours()).padStart(2, "0")}:${String(n.getMinutes()).padStart(2, "0")}`;
   }, [d, today]);
-  const slots = SLOTS.filter((s) => s >= minSlot && s >= "05:00");
+  const slots = SLOTS.filter((s) => s >= minSlot);
 
   const shift = (k: number) => setView(({ y, m }) => { const x = new Date(y, m + k, 1); return { y: x.getFullYear(), m: x.getMonth() }; });
   const isFirstMonth = view.y === Number(today.slice(0, 4)) && view.m === Number(today.slice(5, 7)) - 1;

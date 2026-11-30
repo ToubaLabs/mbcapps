@@ -119,6 +119,8 @@ export type Dictionary = {
     faqKicker: string;
     faqTitle: string;
     faqSubtitlePrefix: string;
+    faqSubtitleCallPrefix: string;
+    faqSubtitleAvailability: string;
     journalKicker: string;
     journalTitle: string;
   };

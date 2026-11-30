@@ -145,7 +145,11 @@ export default function Home() {
           <div className="stack" style={{ gap: 12, alignContent: "start" }}>
             <span className="kicker">{t.home.faqKicker}</span>
             <h2 className="display-l">{t.home.faqTitle}</h2>
-            <p className="muted">{t.home.faqSubtitlePrefix} {site.phoneDisplay} — {t.common.availability}.</p>
+            <p className="muted">
+              {t.home.faqSubtitlePrefix}<br />
+              {t.home.faqSubtitleCallPrefix} {site.phoneDisplay}.<br />
+              {t.home.faqSubtitleAvailability}.
+            </p>
           </div>
           <div>{homeFaq.map((f, i) => <FaqItem key={f.q} q={f.q} a={f.a} open={i === 0} />)}</div>
         </div>

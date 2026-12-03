@@ -5,11 +5,13 @@ import { useSearchParams } from "next/navigation";
 import TripForm from "@/components/TripForm";
 import { Progress } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/WhatsAppButton";
+import { useBooking } from "@/lib/booking";
 import { whatsappLink } from "@/lib/whatsapp";
 import { useI18n } from "@/i18n/context";
 
 function Step1() {
-  const p = useSearchParams();
+  const [b] = useBooking();
+  const search = useSearchParams().toString();
   const { t } = useI18n();
   return (
     <div className="container booking">
@@ -18,14 +20,15 @@ function Step1() {
         <h1 className="display-l">{t.step1.title}</h1>
         <p className="muted" style={{ margin: 0 }}>{t.step1.subtitle}</p>
         <TripForm
+          key={search}
           initial={{
-            from: p.get("from") ?? "",
-            to: p.get("to") ?? "",
-            date: p.get("date") ?? "",
-            time: p.get("time") ?? "",
-            passengers: Number(p.get("pax") ?? 2),
-            bags: Number(p.get("bags") ?? 2),
-            vehicle: p.get("vehicle") ?? undefined,
+            from: b.from,
+            to: b.to,
+            date: b.date,
+            time: b.time,
+            passengers: b.passengers,
+            bags: b.bags,
+            vehicle: b.vehicle,
           }}
         />
       </div>

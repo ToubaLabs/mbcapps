@@ -107,7 +107,6 @@ export type Dictionary = {
     vehiclesTitle: string;
     seeFleet: string;
     prestigeVehicle: string;
-    prestigeImageChanges: string;
     videoKicker: string;
     videoTitle: string;
     stepsKicker: string;
@@ -152,6 +151,8 @@ export type Dictionary = {
     fromError: string;
     toError: string;
     dateError: string;
+    dateTooSoonError: string;
+    sameAddressError: string;
     submitBar: string;
     submitPage: string;
   };
@@ -212,6 +213,8 @@ export type Dictionary = {
     onComputer: string;
     qrCaption: string;
     responseTime: string;
+    flightLabel: string;
+    flightPlaceholder: string;
   };
   devis: {
     title: string;

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { shortcutLabels, shortcuts } from "@/data/routes";
-import { bookingQuery } from "@/lib/query";
+import { bookingQuery, isPickupValid, sameAddress } from "@/lib/query";
 import type { Booking } from "@/lib/whatsapp";
 import { useI18n } from "@/i18n/context";
 import { localeHref, formatDateLocale } from "@/i18n/locales";
@@ -30,7 +30,9 @@ export default function TripForm({ initial, variant = "page" }: { initial?: Part
     const err: Errors = {};
     if (!b.from.trim()) err.from = t.tripForm.fromError;
     if (!b.to.trim()) err.to = t.tripForm.toError;
+    else if (b.from.trim() && sameAddress(b.from, b.to)) err.to = t.tripForm.sameAddressError;
     if (!b.date || !b.time) err.date = t.tripForm.dateError;
+    else if (!isPickupValid(b.date, b.time)) err.date = t.tripForm.dateTooSoonError;
     setErrors(err);
     if (Object.keys(err).length) {
       const first = document.querySelector<HTMLElement>(".field--error input, .field--error button");

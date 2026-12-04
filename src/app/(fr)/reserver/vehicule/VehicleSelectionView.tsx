@@ -2,8 +2,11 @@
 
 import Link from "@/i18n/LocalizedLink";
 import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useBooking } from "@/lib/booking";
-import { vehicles } from "@/data/vehicles";
+import { bookingQuery, isBookingComplete } from "@/lib/query";
+import { totalPrice } from "@/lib/whatsapp";
+import { defaultVehicle, EXTRA_VEHICLE_SLUG, fittingVehicle, vehicles } from "@/data/vehicles";
 import { routePrice } from "@/data/routes";
 import { Counter, Modal, Progress } from "@/components/ui";
 import { VehicleOption } from "@/components/Vehicle";
@@ -16,62 +19,86 @@ function Step2() {
   const [b, go] = useBooking();
   const [pax, setPax] = useState(b.passengers);
   const [bags, setBags] = useState(b.bags);
-  const initial = vehicles.find((v) => v.name === b.vehicle)?.slug ?? "mercedes-classe-s";
-  const [sel, setSel] = useState(initial);
+  // Véhicule déjà choisi (retour depuis l'étape 3) s'il convient aux passagers, sinon la Classe S,
+  // sauf si ses bagages sont insuffisants (voir defaultVehicle).
+  const [sel, setSel] = useState(() => {
+    const chosen = vehicles.find((v) => v.name === b.vehicle);
+    return (chosen && chosen.passengers >= b.passengers ? chosen : defaultVehicle(b.passengers, b.bags)).slug;
+  });
   const selected = vehicles.find((v) => v.slug === sel)!;
   const price = routePrice(b.from, b.to, sel);
+  const complete = isBookingComplete(b);
+  const [, recheck] = useState(0);
 
   // Après le choix du véhicule, si les bagages dépassent sa capacité,
   // on propose un véhicule plus adapté ou un véhicule supplémentaire.
   const [bagsModal, setBagsModal] = useState(false);
-  const [extraVehicle, setExtraVehicle] = useState(Boolean(b.extraVehicle));
+  const [extraRequested, setExtraRequested] = useState(Boolean(b.extraVehicle));
+  // Le véhicule supplémentaire n'a de sens que si les bagages dépassent le véhicule choisi.
+  const extraVehicle = extraRequested && bags > selected.bags;
+  const extraPrice = extraVehicle ? routePrice(b.from, b.to, EXTRA_VEHICLE_SLUG) : undefined;
+  const total = totalPrice(price, extraPrice, extraVehicle);
+  const extraName = vehicles.find((v) => v.slug === EXTRA_VEHICLE_SLUG)!.name;
   useEffect(() => {
-    if (b.from && b.to && bags > selected.bags && !extraVehicle) setBagsModal(true);
-  }, [b.from, b.to, bags, selected.bags, extraVehicle]);
+    if (complete && bags > selected.bags && !extraRequested) setBagsModal(true);
+  }, [complete, bags, selected.bags, extraRequested]);
   const selectVehicle = (v: (typeof vehicles)[number]) => {
     setSel(v.slug);
-    setBagsModal(bags > v.bags && !extraVehicle);
+    if (bags <= v.bags) setExtraRequested(false);
+    setBagsModal(bags > v.bags && !extraRequested);
   };
   const changeBags = (value: number) => {
     setBags(value);
-    setBagsModal(value > selected.bags && !extraVehicle);
+    if (value <= selected.bags) setExtraRequested(false);
+    setBagsModal(value > selected.bags && !extraRequested);
   };
-  const biggerVehicle = vehicles
-    .filter((v) => v.slug !== sel && v.passengers >= pax && v.bags >= bags)
-    .sort((a, b2) => a.bags - b2.bags)[0];
+  // Si le véhicule choisi devient trop petit pour les passagers, on revient au véhicule adapté.
+  const changePax = (value: number) => {
+    setPax(value);
+    if (selected.passengers >= value) return;
+    const v = defaultVehicle(value, bags);
+    setSel(v.slug);
+    if (bags <= v.bags) setExtraRequested(false);
+  };
+  const biggerVehicle = fittingVehicle(pax, bags, sel);
   const bagsOk = bags <= selected.bags || extraVehicle;
   const passengersOk = pax <= selected.passengers;
 
-  if (!b.from || !b.to) {
+  if (!complete) {
     return (
       <div className="container booking" style={{ display: "block" }}>
         <div className="empty">
           <h1 className="display-s">{t.step2.emptyTitle}</h1>
           <p className="muted">{t.step2.emptyText}</p>
-          <Link href="/reserver/" className="btn btn--primary">{t.step2.indicateTrip}</Link>
+          <Link href={`/reserver/?${bookingQuery(b)}`} className="btn btn--primary">{t.step2.indicateTrip}</Link>
         </div>
       </div>
     );
   }
 
   const next = () => {
+    // Le délai de 2 h a pu s'écouler pendant que la page restait ouverte.
+    if (!isBookingComplete(b)) {
+      recheck((n) => n + 1);
+      return;
+    }
     if (!bagsOk) {
       setBagsModal(true);
       return;
     }
-    go({ passengers: pax, bags, vehicle: selected.name, price, extraVehicle }, "/reserver/whatsapp/");
+    go({ passengers: pax, bags, vehicle: selected.name, extraVehicle }, "/reserver/whatsapp/");
   };
 
   return (
     <>
-      <TripSummary b={b} />
+      <TripSummary b={{ ...b, passengers: pax, bags }} />
       <div className="container booking">
         <div className="booking__main">
           <Progress step={2} />
           <h1 className="display-l">{t.step2.title}</h1>
           <p className="muted" style={{ margin: 0 }}>{t.step2.subtitle}</p>
           <div className="grid grid-2">
-            <Counter label={t.common.passengers} value={pax} min={1} max={7} onChange={setPax} />
+            <Counter label={t.common.passengers} value={pax} min={1} max={7} onChange={changePax} />
             <Counter label={t.common.bags} value={bags} max={7} onChange={changeBags} />
           </div>
           <div className="stack">
@@ -88,14 +115,15 @@ function Step2() {
             <div><dt>{t.step2.departure}</dt><dd>{b.from}</dd></div>
             <div><dt>{t.step2.arrival}</dt><dd>{b.to}</dd></div>
             <div><dt>{t.step2.date}</dt><dd>{formatDateLocale(b.date, locale)} {t.dateTimePicker.at} {b.time}</dd></div>
-            <div><dt>{t.step2.vehicle}</dt><dd>{selected.name}</dd></div>
+            <div><dt>{t.step2.vehicle}</dt><dd>{selected.name} · {price === undefined ? t.step2.priceOnRequest : <>{price}&nbsp;€</>}</dd></div>
+            {extraVehicle && <div><dt>{t.step2.vehicle}</dt><dd>{extraName} · {extraPrice === undefined ? t.step2.priceOnRequest : <>+&nbsp;{extraPrice}&nbsp;€</>}</dd></div>}
           </dl>
           <hr className="divider" />
           <div className="row-line" style={{ border: 0, padding: 0, alignItems: "center" }}>
             <span className="label">{t.step2.totalTtc}</span>
-            <span className="price">{price === undefined ? t.step2.priceOnRequest : <>{price}&nbsp;€</>}</span>
+            <span className="price">{total === undefined ? t.step2.priceOnRequest : <>{total}&nbsp;€</>}</span>
           </div>
-          {price === undefined && <p className="caption muted" style={{ margin: 0 }}><Link href="/contact/" className="link">{t.step2.requestQuote}</Link></p>}
+          {total === undefined && <p className="caption muted" style={{ margin: 0 }}><Link href="/contact/" className="link">{t.step2.requestQuote}</Link></p>}
           {extraVehicle && <p className="caption gold" style={{ margin: 0 }}>{t.step2.extraVehicleNotice}</p>}
           <button className="btn btn--primary btn--block" onClick={next} disabled={!passengersOk}>{t.step2.continueBtn}</button>
           <p className="caption muted" style={{ textAlign: "center", margin: 0 }}>{t.step2.cancelNotice}</p>
@@ -104,8 +132,8 @@ function Step2() {
 
       <div className="sticky-bar">
         <div className="sticky-bar__row">
-          <span><span className="label">{selected.name}</span><br /><span className="caption muted">{t.step2.totalTtc}</span></span>
-          <span className="price">{price === undefined ? t.step2.priceOnRequest : <>{price}&nbsp;€</>}</span>
+          <span><span className="label">{selected.name}{extraVehicle ? ` + ${extraName}` : ""}</span><br /><span className="caption muted">{t.step2.totalTtc}</span></span>
+          <span className="price">{total === undefined ? t.step2.priceOnRequest : <>{total}&nbsp;€</>}</span>
         </div>
         <button className="btn btn--primary btn--block" onClick={next} disabled={!passengersOk}>{t.step2.continueBtn}</button>
       </div>
@@ -120,14 +148,14 @@ function Step2() {
             </p>
             {biggerVehicle ? (
               <button type="button" className="btn btn--primary btn--block"
-                onClick={() => { setSel(biggerVehicle.slug); setExtraVehicle(false); setBagsModal(false); }}>
+                onClick={() => { setSel(biggerVehicle.slug); setExtraRequested(false); setBagsModal(false); }}>
                 {t.step2.chooseBiggerPrefix} {biggerVehicle.name} ({biggerVehicle.bags} {t.common.bags.toLowerCase()})
               </button>
             ) : (
               <p className="caption muted" style={{ margin: 0 }}>{t.step2.noBiggerVehicle}</p>
             )}
             <button type="button" className="btn btn--secondary btn--block"
-              onClick={() => { setExtraVehicle(true); setBagsModal(false); }}>
+              onClick={() => { setExtraRequested(true); setBagsModal(false); }}>
               {t.step2.addExtraVehicle}
             </button>
           </div>
@@ -138,5 +166,10 @@ function Step2() {
 }
 
 export default function Page() {
-  return <Suspense><Step2 /></Suspense>;
+  // La clé relance l'étape si l'adresse de la page change (ex. paramètres disponibles après l'hydratation).
+  return <Suspense><Keyed /></Suspense>;
+}
+
+function Keyed() {
+  return <Step2 key={useSearchParams().toString()} />;
 }

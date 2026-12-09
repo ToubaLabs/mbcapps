@@ -140,6 +140,27 @@ export type Dictionary = {
     readMore: string;
     newTab: string;
   };
+  reviews: {
+    kicker: string;
+    title: string;
+    unverified: string;
+    empty: string;
+    loading: string;
+    loadError: string;
+    retry: string;
+    more: string;
+    formTitle: string;
+    name: string;
+    rating: string;
+    ratingOption: string;
+    message: string;
+    consent: string;
+    submit: string;
+    sending: string;
+    success: string;
+    sendError: string;
+    rateLimit: string;
+  };
   tripForm: {
     fromLabel: string;
     fromPlaceholder: string;

@@ -177,6 +177,15 @@ const en: Dictionary = {
     readTimeSuffix: "read", imageFallback: "Article photo", imageChanges: "Resized and cropped",
     ctaTitle: "A chauffeur for your stay?", ctaButton: "Book a trip", readMore: "Read also", newTab: "opens in a new tab",
   },
+  reviews: {
+    kicker: "Customer reviews", title: "Share your experience", unverified: "Reviews are published immediately and are not verified.",
+    empty: "There are no reviews yet. Be the first to share your experience.",
+    loading: "Loading reviews…", loadError: "Unable to load reviews. Please try again.", retry: "Try again", more: "See earlier reviews",
+    formTitle: "Leave a review", name: "Display name", rating: "Rating", ratingOption: "{n} out of 5", message: "Your review",
+    consent: "I agree to my name and review being published immediately and visible to everyone.",
+    submit: "Publish my review", sending: "Publishing…", success: "Your review has been published.",
+    sendError: "Unable to publish your review. Check your information and try again.", rateLimit: "Too many reviews submitted. Please try again later.",
+  },
   tripForm: {
     fromLabel: "Pick-up",
     fromPlaceholder: "Pick-up address or location",

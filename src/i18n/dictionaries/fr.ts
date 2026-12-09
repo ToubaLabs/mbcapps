@@ -177,6 +177,15 @@ const fr: Dictionary = {
     readTimeSuffix: "de lecture", imageFallback: "Photo de l'article", imageChanges: "Redimensionnement et recadrage",
     ctaTitle: "Un chauffeur pour votre séjour ?", ctaButton: "Réserver un trajet", readMore: "À lire aussi", newTab: "nouvel onglet",
   },
+  reviews: {
+    kicker: "Avis clients", title: "Partagez votre expérience", unverified: "Les avis sont publiés immédiatement et ne sont pas vérifiés.",
+    empty: "Aucun avis pour le moment. Soyez le premier à partager votre expérience.",
+    loading: "Chargement des avis…", loadError: "Impossible de charger les avis. Réessayez.", retry: "Réessayer", more: "Voir les avis précédents",
+    formTitle: "Laisser un avis", name: "Nom affiché", rating: "Note", ratingOption: "{n} sur 5", message: "Votre avis",
+    consent: "J'accepte que mon nom et mon avis soient publiés immédiatement et accessibles à tous.",
+    submit: "Publier mon avis", sending: "Publication…", success: "Votre avis a été publié.",
+    sendError: "Impossible de publier votre avis. Vérifiez vos informations et réessayez.", rateLimit: "Trop d'avis envoyés. Réessayez plus tard.",
+  },
   tripForm: {
     fromLabel: "Départ",
     fromPlaceholder: "Adresse ou lieu de prise en charge",

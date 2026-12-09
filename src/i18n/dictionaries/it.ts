@@ -177,6 +177,15 @@ const it: Dictionary = {
     readTimeSuffix: "di lettura", imageFallback: "Foto dell'articolo", imageChanges: "Ridimensionata e ritagliata",
     ctaTitle: "Un autista per il vostro soggiorno?", ctaButton: "Prenota un tragitto", readMore: "Leggi anche", newTab: "si apre in una nuova scheda",
   },
+  reviews: {
+    kicker: "Recensioni dei clienti", title: "Condividi la tua esperienza", unverified: "Le recensioni sono pubblicate immediatamente e non sono verificate.",
+    empty: "Non ci sono ancora recensioni. Condividi per primo la tua esperienza.",
+    loading: "Caricamento delle recensioni…", loadError: "Impossibile caricare le recensioni. Riprova.", retry: "Riprova", more: "Vedi le recensioni precedenti",
+    formTitle: "Lascia una recensione", name: "Nome visualizzato", rating: "Valutazione", ratingOption: "{n} su 5", message: "La tua recensione",
+    consent: "Accetto che il mio nome e la mia recensione siano pubblicati immediatamente e visibili a tutti.",
+    submit: "Pubblica la recensione", sending: "Pubblicazione…", success: "La tua recensione è stata pubblicata.",
+    sendError: "Impossibile pubblicare la recensione. Controlla i dati e riprova.", rateLimit: "Troppe recensioni inviate. Riprova più tardi.",
+  },
   tripForm: {
     fromLabel: "Partenza",
     fromPlaceholder: "Indirizzo o luogo di presa in carico",

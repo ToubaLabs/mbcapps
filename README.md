@@ -3,7 +3,7 @@
 Version **1.0** du site, construite à partir des maquettes Figma « Monaco Black Car — Website Redesign » (pages 06, 07, 08 et 10).
 
 - **React 19 + Next.js 16 (App Router) + TypeScript**
-- **Site 100 % statique** : aucune base de données, aucun serveur, aucune donnée enregistrée.
+- **Site statique** : les avis sont enregistrés par l'API Cloudflare partagée avec `mbc-pro`.
 - La réservation et les devis se **finalisent sur WhatsApp** via un lien `wa.me` avec message pré-rempli.
 
 ---
@@ -41,6 +41,12 @@ Les workflows GitHub Actions appellent le workflow réutilisable de [`ToubaLabs/
 Le workflow `.github/workflows/cloudflare-pr-preview.yml` crée une preview Cloudflare `pr-<numéro>` et ajoute son lien aux PR provenant du dépôt. Les PR de forks sont ignorées. À la fermeture de la PR, la preview est supprimée. Ce workflow utilise uniquement `CLOUDFLARE_API_TOKEN` du Worker courant, jamais le token de production. Le build exécutant le code de la PR, les previews sont réservées aux contributeurs internes de confiance.
 
 La commande `npm run build` reste disponible pour produire l'export statique destiné aux autres hébergeurs.
+
+### Avis clients
+
+La page d'accueil lit et publie les avis via l'API Cloudflare du dépôt `mbc-pro`. Par défaut, son adresse est `https://v2-api.monacoblackcar.mc` ; pour utiliser une autre instance, définir `NEXT_PUBLIC_REVIEWS_API` **au moment du build**. Cette adresse est publique et ne doit pas contenir de secret.
+
+Avant de déployer le site, appliquer la migration `0009_reviews.sql` et déployer l'API partagée avec `REVIEW_ALLOWED_ORIGINS` configuré pour le domaine du site (voir `server/README.md` dans `mbc-pro`). Le déploiement automatique de cette API est désactivé. Les avis sont publiés immédiatement, sans vérification, avec une limite de trois publications par adresse IP sur 24 heures ; un administrateur peut les supprimer depuis `/admin`. Les domaines publics `monacoblackcar.mc` et `www.monacoblackcar.mc` partagent les mêmes avis, tandis que chaque origine de préproduction conserve ses propres avis.
 
 ### Non-indexation des environnements hors production
 
@@ -104,7 +110,8 @@ src/
 | Véhicules, capacités, prix de référence | `src/data/vehicles.ts` |
 | Trajets et suppléments | `src/data/routes.ts` |
 | Tarifs horaires par véhicule | `src/data/vehicles.ts` |
-| FAQ, avis clients, articles du Journal, articles de presse, partenaires, vidéos de l'accueil | `src/data/content.ts` |
+| FAQ, articles du Journal, articles de presse, partenaires, vidéos de l'accueil | `src/data/content.ts` |
+| Avis publiés sur le site | API Cloudflare partagée avec `mbc-pro`, gestion dans son administration `/admin` |
 
 La catégorie Classe E/EQE/Tesla est une seule entrée : les 9 photos montrent une EQE (badge visible) et sont nommées `mercedes-eqe-1.jpg` à `mercedes-eqe-9.jpg` (`photoPrefix: "mercedes-eqe"`). L'identifiant historique `mercedes-eqs` est conservé uniquement pour ne pas casser les liens de la fiche. Les prix de transfert de référence utilisent la colonne Nice/Aéroport de la grille fournie (150 € pour cette catégorie). Le tarif horaire est de 100 €/h.
 

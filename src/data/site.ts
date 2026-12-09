@@ -36,6 +36,8 @@ export const site = {
   languages: "Français, anglais, italien",
   // Adresse de réception et validation à gérer dans le tableau de bord Formspree.
   contactFormEndpoint: "https://formspree.io/f/xkjjpdva",
+  // API publique partagée avec mbc-pro ; adresse intégrée lors du build.
+  reviewsApi: process.env.NEXT_PUBLIC_REVIEWS_API ?? "https://v2-api.monacoblackcar.mc",
 };
 
 export const nav = [

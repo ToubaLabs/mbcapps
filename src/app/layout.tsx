@@ -3,6 +3,7 @@ import "./globals.css";
 import "./components.css";
 import { THEME, site } from "@/data/site";
 import BusinessStructuredData from "@/components/BusinessStructuredData";
+import GoogleTagManager from "@/components/GoogleTagManager";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet" />
       </head>
       <body>
+        <GoogleTagManager />
         <BusinessStructuredData />
         {children}
       </body>
